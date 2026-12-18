@@ -3,7 +3,7 @@
   "title": "Astryx catalog for A2UI",
   "description": "Astryx design-system components exposed to agents.",
   "catalogId": "https://example.com/astryx-a2ui/catalogs/astryx/v1/catalog.json",
-  "instructions": "Astryx catalog. Build every surface from these components only.\n- The root is usually a Card whose child is a Column.\n- One primary Button per surface; other buttons are secondary or ghost.\n- Bind every TextField value to a data path and pass the same paths in the submitting Button's action context.\n- Use Banner for a message about the whole surface, Badge for a short status next to an item.\n- Do not invent props: spacing uses the named gap steps, colors come from variants.",
+  "instructions": "Astryx catalog. Build every surface from these components only.\n- The root is usually a Card whose child is a Column.\n- One primary Button per surface; other buttons are secondary or ghost.\n- Bind every TextField, Select and Checkbox value to a data path and pass the same paths in the submitting Button's action context.\n- Use Select to pick one value from a list; use Checkbox for a single yes/no such as consent.\n- Use Banner for a message about the whole surface, Badge for a short status next to an item.\n- Do not invent props: spacing uses the named gap steps, colors come from variants.",
   "components": {
     "Column": {
       "type": "object",
@@ -312,6 +312,104 @@
             "tel",
             "url"
           ]
+        },
+        "isRequired": {
+          "type": "boolean"
+        },
+        "@checks": {
+          "type": "array",
+          "items": {
+            "$ref": "common_types.json#/$defs/CheckRule"
+          },
+          "description": "Validation rules; the field shows the first failing message."
+        }
+      },
+      "required": [
+        "component",
+        "label",
+        "value"
+      ]
+    },
+    "Select": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "Select"
+        },
+        "label": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "Field label."
+        },
+        "value": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "Bind to a data path, e.g. {\"@path\": \"/form/plan\"}; holds the chosen option value."
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "Text shown for this option."
+              },
+              "value": {
+                "type": "string",
+                "description": "Stable value stored when chosen."
+              }
+            },
+            "required": [
+              "label",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "description": "Options to choose from, in display order."
+        },
+        "placeholder": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "Shown while nothing is chosen."
+        },
+        "description": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "Helper text under the label."
+        },
+        "isRequired": {
+          "type": "boolean"
+        },
+        "@checks": {
+          "type": "array",
+          "items": {
+            "$ref": "common_types.json#/$defs/CheckRule"
+          },
+          "description": "Validation rules; the field shows the first failing message."
+        }
+      },
+      "required": [
+        "component",
+        "label",
+        "value",
+        "options"
+      ]
+    },
+    "Checkbox": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "const": "Checkbox"
+        },
+        "label": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "Text next to the box."
+        },
+        "value": {
+          "$ref": "common_types.json#/$defs/DynamicBoolean",
+          "description": "Bind to a data path, e.g. {\"@path\": \"/form/agree\"}; true when checked."
+        },
+        "description": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "Helper text under the label."
         },
         "isRequired": {
           "type": "boolean"
@@ -855,6 +953,12 @@
         },
         {
           "$ref": "#/components/TextField"
+        },
+        {
+          "$ref": "#/components/Select"
+        },
+        {
+          "$ref": "#/components/Checkbox"
         }
       ],
       "discriminator": {

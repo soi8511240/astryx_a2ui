@@ -13,7 +13,7 @@ export const sampleAgentMessages = [
       surfaceId: 'demo',
       components: [
         { id: 'root', component: 'Card', child: 'body' },
-        { id: 'body', component: 'Column', gap: 'md', children: ['header', 'desc', 'emailField', 'divider', 'actions'] },
+        { id: 'body', component: 'Column', gap: 'md', children: ['header', 'desc', 'emailField', 'teamSizeField', 'agreeField', 'divider', 'actions'] },
         { id: 'header', component: 'Row', justify: 'between', children: ['title', 'status'] },
         { id: 'title', component: 'Heading', level: 2, text: { '@path': '/title' } },
         { id: 'status', component: 'Badge', label: 'Beta', variant: 'info' },
@@ -33,6 +33,25 @@ export const sampleAgentMessages = [
             },
           ],
         },
+        {
+          id: 'teamSizeField',
+          component: 'Select',
+          label: 'Team size',
+          placeholder: 'Choose a range',
+          value: { '@path': '/form/teamSize' },
+          options: [
+            { label: 'Just me', value: '1' },
+            { label: '2–10', value: '2-10' },
+            { label: '11–50', value: '11-50' },
+            { label: '51+', value: '51+' },
+          ],
+        },
+        {
+          id: 'agreeField',
+          component: 'Checkbox',
+          label: 'Email me product updates',
+          value: { '@path': '/form/updates' },
+        },
         { id: 'divider', component: 'Divider' },
         { id: 'actions', component: 'Row', justify: 'end', children: ['cancel', 'submit'] },
         { id: 'cancel', component: 'Button', label: 'Cancel', variant: 'ghost', action: { event: { name: 'cancel' } } },
@@ -43,7 +62,13 @@ export const sampleAgentMessages = [
           variant: 'primary',
           // Disabled until the email passes, using the same check as the field.
           '@checks': [{ condition: { '@call': 'email', args: { value: { '@path': '/form/email' } } } }],
-          action: { event: { name: 'request_access', context: { email: { '@path': '/form/email' } } } },
+          action: { event: { name: 'request_access', context: {
+                email: { '@path': '/form/email' },
+                teamSize: { '@path': '/form/teamSize' },
+                updates: { '@path': '/form/updates' },
+              },
+            },
+          },
         },
       ],
     },
@@ -56,7 +81,7 @@ export const sampleAgentMessages = [
       value: {
         title: 'Request early access',
         body: 'This card was sent as A2UI JSON and drawn with Astryx components from the custom catalog.',
-        form: { email: '' },
+        form: { email: '', teamSize: '', updates: false },
       },
     },
   },

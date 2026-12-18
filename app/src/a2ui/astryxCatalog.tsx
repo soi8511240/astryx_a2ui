@@ -24,9 +24,11 @@ import { Badge } from '@astryxdesign/core/Badge'
 import { Banner } from '@astryxdesign/core/Banner'
 import { Button } from '@astryxdesign/core/Button'
 import { Card } from '@astryxdesign/core/Card'
+import { CheckboxInput } from '@astryxdesign/core/CheckboxInput'
 import { Divider } from '@astryxdesign/core/Divider'
 import { HStack } from '@astryxdesign/core/HStack'
 import { Heading } from '@astryxdesign/core/Heading'
+import { Selector } from '@astryxdesign/core/Selector'
 import { Text } from '@astryxdesign/core/Text'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { VStack } from '@astryxdesign/core/VStack'
@@ -252,12 +254,81 @@ export const AstryxTextField = createComponentImplementation(
   },
 )
 
+export const SelectApi = {
+  name: 'Select',
+  schema: z
+    .object({
+      label: dynString('Field label.'),
+      value: dynString('Bind to a data path, e.g. {"@path": "/form/plan"}; holds the chosen option value.'),
+      options: z
+        .array(
+          z
+            .object({
+              label: z.string().describe('Text shown for this option.'),
+              value: z.string().describe('Stable value stored when chosen.'),
+            })
+            .strict(),
+        )
+        .min(1)
+        .describe('Options to choose from, in display order.'),
+      placeholder: dynString('Shown while nothing is chosen.').optional(),
+      description: dynString('Helper text under the label.').optional(),
+      isRequired: z.boolean().optional(),
+      '@checks': checks,
+    })
+    .strict(),
+}
+export const AstryxSelect = createComponentImplementation(SelectApi, ({ props, accessibilityRef }) => {
+  const firstError = props.validationErrors?.[0]
+  return (
+    <Selector
+      ref={accessibilityRef}
+      label={props.label ?? ''}
+      options={props.options ?? []}
+      value={props.value || undefined}
+      onChange={(v) => props.setValue(v ?? '')}
+      placeholder={props.placeholder}
+      description={props.description}
+      isRequired={props.isRequired}
+      status={firstError ? { type: 'error', message: firstError } : undefined}
+    />
+  )
+})
+
+export const CheckboxApi = {
+  name: 'Checkbox',
+  schema: z
+    .object({
+      label: dynString('Text next to the box.'),
+      value: dynBool('Bind to a data path, e.g. {"@path": "/form/agree"}; true when checked.'),
+      description: dynString('Helper text under the label.').optional(),
+      isRequired: z.boolean().optional(),
+      '@checks': checks,
+    })
+    .strict(),
+}
+export const AstryxCheckbox = createComponentImplementation(CheckboxApi, ({ props, accessibilityRef }) => {
+  const firstError = props.validationErrors?.[0]
+  return (
+    <CheckboxInput
+      ref={accessibilityRef}
+      label={props.label ?? ''}
+      value={props.value === true}
+      onChange={(checked) => props.setValue(checked)}
+      description={props.description}
+      isRequired={props.isRequired}
+      status={firstError ? { type: 'error', message: firstError } : undefined}
+    />
+  )
+})
+
 // ---- catalog
 
 const INSTRUCTIONS = `Astryx catalog. Build every surface from these components only.
 - The root is usually a Card whose child is a Column.
 - One primary Button per surface; other buttons are secondary or ghost.
-- Bind every TextField value to a data path and pass the same paths in the submitting Button's action context.
+- Bind every TextField, Select and Checkbox value to a data path and pass the same paths in the submitting Button's action context.
+- Use Select to pick one value from a list; use Checkbox for a single yes/no such as consent.
 - Use Banner for a message about the whole surface, Badge for a short status next to an item.
 - Do not invent props: spacing uses the named gap steps, colors come from variants.`
 
@@ -275,6 +346,8 @@ export const astryxCatalog = new Catalog(
     AstryxBanner,
     AstryxButton,
     AstryxTextField,
+    AstryxSelect,
+    AstryxCheckbox,
   ],
   // Reuse A2UI's standard functions (required, email, formatString, ...) for checks and text.
   BASIC_FUNCTIONS,
